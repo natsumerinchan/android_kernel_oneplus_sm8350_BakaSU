@@ -1,6 +1,6 @@
 #! /bin/bash
 
-set -x
+set -ex
 
 setup_export() {
     export KERNEL_PATH=$PWD
@@ -15,13 +15,13 @@ setup_build_kernel_env() {
     cd $KERNEL_PATH
     BUILD_TIME=$(TZ=Asia/Shanghai date "+%Y%m%d%H%M")
     if test ! -e ~/toolchains/clang-aosp/env_is_setup; then
-      sudo pacman -S zstd tar wget curl base-devel cpio --noconfirm
+      sudo pacman -S zstd tar wget curl base-devel cpio ccache --noconfirm
       wget -O ./lib32-ncurses.pkg.tar.zst https://archlinux.org/packages/multilib/x86_64/lib32-ncurses/download/
       wget -O ./lib32-readline.pkg.tar.zst https://archlinux.org/packages/multilib/x86_64/lib32-readline/download/
       wget -O ./lib32-zlib.pkg.tar.zst https://archlinux.org/packages/multilib/x86_64/lib32-zlib/download/
       sudo pacman -U ./lib32-ncurses.pkg.tar.zst ./lib32-readline.pkg.tar.zst ./lib32-zlib.pkg.tar.zst --noconfirm
       rm ./*.zst
-      yay -S lineageos-devel python2-bin --noconfirm
+      yay -S lineageos-devel python2-bin openssl-1.1 --noconfirm
     fi
     git submodule init
     git submodule update --remote --recursive
@@ -50,8 +50,8 @@ setup_kernelsu() {
 build_kernel() {
     cd $KERNEL_PATH
     export PATH=~/toolchains/clang-aosp/bin:$PATH
-    make -j$(nproc --all) O=out ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CC="ccache clang" CXX="ccache clang++" $BUILD_EXTRA_COMMAND $KERNEL_DEFCONFIG
-    time make -j$(nproc --all) O=out ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CC="ccache clang" CXX="ccache clang++" $BUILD_EXTRA_COMMAND | tee ./kernel-build.log
+    make -j$(nproc --all) O=out ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CC="ccache clang" CXX="ccache clang++" HOSTCFLAGS="-I/usr/include/openssl-1.1" HOSTLDFLAGS="-L/usr/lib/openssl-1.1" $BUILD_EXTRA_COMMAND $KERNEL_DEFCONFIG
+    time make -j$(nproc --all) O=out ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CC="ccache clang" CXX="ccache clang++" HOSTCFLAGS="-I/usr/include/openssl-1.1" HOSTLDFLAGS="-L/usr/lib/openssl-1.1" $BUILD_EXTRA_COMMAND | tee ./kernel-build.log
 }
 
 make_anykernel3() {
