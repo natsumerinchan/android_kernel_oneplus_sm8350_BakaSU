@@ -523,6 +523,12 @@ config NFT_CONNLIMIT
 	  This option adds the "connlimit" expression that you can use to
 	  ratelimit rule matchings per connections.
 
+config NFT_FULLCONE
+	tristate "Netfilter nf_tables fullcone NAT support"
+	depends on NF_TABLES && NF_NAT
+	help
+	  Full cone NAT expression support for nf_tables.
+
 config NFT_LOG
 	tristate "Netfilter nf_tables log module"
 	help

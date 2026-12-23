@@ -210,3 +210,10 @@ obj-$(CONFIG_IP_SET) += ipset/
 
 # IPVS
 obj-$(CONFIG_IP_VS) += ipvs/
+
+# Fullcone NAT
+nft_fullcone-y := nf_nat_fullcone.o nft_ext_fullcone.o
+obj-$(CONFIG_NFT_FULLCONE) += nft_fullcone.o
+
+CFLAGS_nf_nat_fullcone.o += -Wno-error
+CFLAGS_nft_ext_fullcone.o += -Wno-error
